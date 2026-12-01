@@ -1,39 +1,45 @@
-import heroPizzaImg from './hero_pizza_1789589307504.jpg';
-import veniceRialtoImg from './venice_rialto_1789589326527.jpg';
-import catPizzaImg from './cat_pizza_1789589346371.jpg';
-import catPastaImg from './cat_pasta_1789589362531.jpg';
-import catDonerImg from './cat_doner_1789589379525.jpg';
-import catSaladImg from './cat_salad_1789589396956.jpg';
-import catSchnitzelImg from './cat_schnitzel_1789589414461.jpg';
-const offerA1Img = '/images/Offer1.png';
-const offerA2Img = '/images/Offer2.png';
-const offerA3Img = '/images/offer3.png';
-import varietyPizzaHeroImg from './variety_pizza_hero.png';
-import cocktailDrinkImg from './cocktail_drink.png';
-import greenLettuceImg from './green_lettuce.png';
-import burgerAssembledImg from './burger_assembled.png';
-const burgerHeroImg = burgerAssembledImg;
-const burgerExplodedImg = burgerAssembledImg;
+const SITE_ASSETS_URL =
+  'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets';
 
-// User's custom pizza PNG images
-import pizza1Img from './pizza 1.png';
-import pizza2Img from './pizza 2.png';
-import pizza3Img from './pizza 3.png';
-import pizza4Img from './pizza 4.png';
-import pizza5Img from './pizza 9.png';
+const heroPizzaImg = `${SITE_ASSETS_URL}/hero_pizza.webp`;
+const veniceRialtoImg = `${SITE_ASSETS_URL}/venice_rialto.webp`;
+const catPizzaImg = `${SITE_ASSETS_URL}/cat_pizza.webp`;
+const catPastaImg = `${SITE_ASSETS_URL}/cat_pasta.webp`;
+const catDonerImg = `${SITE_ASSETS_URL}/cat_doner.webp`;
+const catSaladImg = `${SITE_ASSETS_URL}/cat_salad.webp`;
+const catSchnitzelImg = `${SITE_ASSETS_URL}/cat_schnitzel.webp`;
+const calzoneImg = `${SITE_ASSETS_URL}/cat_calzone.webp`;
 
-import pastaSpecialImg from './pasta_special.jpg';
-import burgerCrispyImg from './burger_crispy.jpg';
-import tiramisuImg from './tiramisu_dessert.jpg';
-import calzoneImg from './cat_calzone.jpg';
+const offerA1Img = `${SITE_ASSETS_URL}/Offer1.webp`;
+const offerA2Img = `${SITE_ASSETS_URL}/Offer2.webp`;
+const offerA3Img = `${SITE_ASSETS_URL}/offer3.webp`;
+
+const varietyPizzaHeroImg = `${SITE_ASSETS_URL}/variety_pizza_hero.webp`;
+const greenLettuceImg = `${SITE_ASSETS_URL}/green_lettuce.webp`;
+const burgerAssembledImg = `${SITE_ASSETS_URL}/burger_assembled.webp`;
+
+const DISHES_URL =
+  'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes';
+
+const pizza1Img = `${DISHES_URL}/pizza-1_img1_1791916964409.webp`;
+const pizza2Img = `${DISHES_URL}/pizza-2_img1_1791917000135.webp`;
+const pizza3Img = `${DISHES_URL}/pizza-3_img1_1791917091027.webp`;
+const pizza4Img = `${DISHES_URL}/pizza-7_img1_1792052869008.webp`;
+const pizza5Img = `${DISHES_URL}/pizza-5_img1_1791917201398.webp`;
+
+const pastaSpecialImg = `${SITE_ASSETS_URL}/pasta_special.webp`;
+const burgerCrispyImg = `${SITE_ASSETS_URL}/burger_crispy.webp`;
+const tiramisuImg = `${SITE_ASSETS_URL}/tiramisu_dessert.webp`;
+
+export const SITE_LOGOS = {
+  navbar: `${SITE_ASSETS_URL}/logo_Navbar.webp`,
+  footer: `${SITE_ASSETS_URL}/logo_footer.webp`,
+};
 
 export const images = {
   heroPizza: heroPizzaImg,
   varietyPizzaHero: varietyPizzaHeroImg,
-  cocktailDrink: cocktailDrinkImg,
   greenLettuce: greenLettuceImg,
-  burgerHero: burgerHeroImg,
-  burgerExploded: burgerExplodedImg,
   burgerAssembled: burgerAssembledImg,
   veniceRialto: veniceRialtoImg,
   categories: {
@@ -46,7 +52,7 @@ export const images = {
     international: catSchnitzelImg,
     schnitzel: catSchnitzelImg,
     burger: burgerCrispyImg,
-    dessert: tiramisuImg
+    dessert: tiramisuImg,
   },
   offers: {
     a1: offerA1Img,
@@ -63,7 +69,7 @@ export const images = {
     salami: pizza2Img,
     prosciutto: pizza3Img,
     tonno: pizza4Img,
-    special: pizza5Img
+    special: pizza5Img,
   },
   dishes: {
     pastaSpecial: pastaSpecialImg,
@@ -71,6 +77,6 @@ export const images = {
     tiramisu: tiramisuImg,
     schnitzel: catSchnitzelImg,
     doner: catDonerImg,
-    salad: catSaladImg
-  }
+    salad: catSaladImg,
+  },
 };

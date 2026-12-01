@@ -28,6 +28,7 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
       style={{ position: 'relative', cursor: onOpenModal ? 'pointer' : 'default', overflow: 'hidden' }}
     >
       <img
+        key={images[currentIdx] || images[0] || item.id}
         src={images[currentIdx] || images[0] || ''}
         alt={item.name}
         onError={(e) => {
@@ -185,46 +186,10 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
 
 export default function PopularPizzas({ onAddToCart, onShowAllMenu }) {
   const { menuItems: liveMenuItems } = useLiveMenu();
-  const [directMenuItems, setDirectMenuItems] = useState(null);
   const [selectedSizes, setSelectedSizes] = useState({});
   const [customizingItem, setCustomizingItem] = useState(null);
 
-  useEffect(() => {
-    let mounted = true;
-    const fetchDirect = async () => {
-      try {
-        const data = await getMenuItems();
-        if (data && data.length > 0 && mounted) {
-          const localMap = new Map((allMenuItems || []).filter(i => i && i.id).map((i) => [i.id, i]));
-          const formatted = data.map((item) => formatMenuItemFromDb(item, localMap));
-          setDirectMenuItems(formatted);
-        }
-      } catch (err) {
-        console.error('[PopularPizzas] Direct fetch error:', err);
-      }
-    };
-
-    fetchDirect();
-
-    const handleUpdate = () => fetchDirect();
-    window.addEventListener('venezia-menu-updated', handleUpdate);
-    window.addEventListener('storage', handleUpdate);
-    window.addEventListener('focus', handleUpdate);
-    const unsubRealtime = subscribeToMenuItems(() => {
-      fetchDirect();
-    });
-
-    return () => {
-      mounted = false;
-      window.removeEventListener('venezia-menu-updated', handleUpdate);
-      window.removeEventListener('storage', handleUpdate);
-      window.removeEventListener('focus', handleUpdate);
-      if (unsubRealtime) unsubRealtime();
-    };
-  }, []);
-
-  const rawMenuItems = directMenuItems || liveMenuItems;
-  const menuItems = rawMenuItems || [];
+  const menuItems = liveMenuItems || [];
 
   const matchedPizzas = popularPizzasData
     .map(p => {

@@ -76,6 +76,7 @@ import {
   deleteMenuItem,
   subscribeToOrders,
   subscribeToMenuItems,
+  subscribeToDrivers,
   updateOrderDetails,
   playOrderChime,
   getAdminSession,
@@ -166,22 +167,22 @@ const FRONTEND_CATEGORIES = [
 
 // Preset images available in public/images
 const PRESET_IMAGES = [
-  { label: 'Pizza Margherita', category: 'pizza', url: '/images/pizza1.png' },
-  { label: 'Pizza Salami', category: 'pizza', url: '/images/pizza2.png' },
-  { label: 'Pizza Schinken', category: 'pizza', url: '/images/pizza3.png' },
-  { label: 'Pizza Tonno', category: 'pizza', url: '/images/pizza4.png' },
-  { label: 'Pizza Special', category: 'pizza', url: '/images/pizza5.png' },
-  { label: 'Hero Steinofen Pizza', category: 'pizza', url: '/images/hero_pizza.jpg' },
-  { label: 'Calzone & Melts', category: 'calzone', url: '/images/cat_calzone.jpg' },
-  { label: 'Pasta Speciale', category: 'pasta', url: '/images/pasta_special.jpg' },
-  { label: 'Crispy Burger', category: 'burger-snacks', url: '/images/burger_crispy.jpg' },
-  { label: 'Döner Fleisch Spezial', category: 'doner', url: '/images/cat_doner.jpg' },
-  { label: 'Wiener Schnitzel', category: 'schnitzel', url: '/images/cat_schnitzel.jpg' },
-  { label: 'Frischer Gartensalat', category: 'salad', url: '/images/cat_salad.jpg' },
-  { label: 'Hausgemachtes Tiramisu', category: 'dessert-drinks', url: '/images/tiramisu_dessert.jpg' },
-  { label: 'Spar-Menü A1', category: 'deals', url: '/images/Offer1.png' },
-  { label: 'Spar-Menü A2', category: 'deals', url: '/images/Offer2.png' },
-  { label: 'Spar-Menü A3', category: 'deals', url: '/images/offer3.png' }
+  { label: 'Pizza Margherita', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp' },
+  { label: 'Pizza Salami', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-2_img1_1791917000135.webp' },
+  { label: 'Pizza Schinken', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-3_img1_1791917091027.webp' },
+  { label: 'Pizza Tonno', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-7_img1_1792052869008.webp' },
+  { label: 'Pizza Special', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-5_img1_1791917201398.webp' },
+  { label: 'Hero Steinofen Pizza', category: 'pizza', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/hero_pizza.webp' },
+  { label: 'Calzone & Melts', category: 'calzone', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_calzone.webp' },
+  { label: 'Pasta Speciale', category: 'pasta', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/pasta_special.webp' },
+  { label: 'Crispy Burger', category: 'burger-snacks', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/burger_crispy.webp' },
+  { label: 'Döner Fleisch Spezial', category: 'doner', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_doner.webp' },
+  { label: 'Wiener Schnitzel', category: 'schnitzel', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_schnitzel.webp' },
+  { label: 'Frischer Gartensalat', category: 'salad', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_salad.webp' },
+  { label: 'Hausgemachtes Tiramisu', category: 'dessert-drinks', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/tiramisu_dessert.webp' },
+  { label: 'Spar-Menü A1', category: 'deals', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/Offer1.webp' },
+  { label: 'Spar-Menü A2', category: 'deals', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/Offer2.webp' },
+  { label: 'Spar-Menü A3', category: 'deals', url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/offer3.webp' }
 ];
 
 // Bilingual Size Names
@@ -408,7 +409,7 @@ const translations = {
       editTitle: 'Gericht bearbeiten',
       imageSection: 'Gerichtsfoto & Bildauswahl',
       imagePresetHint: 'Wählen Sie ein Standardbild oder laden Sie ein eigenes Bild hoch / URL einfügen:',
-      imageUrlPlaceholder: 'Bild-URL einfügen (z. B. /images/pizza1.png oder https://...)',
+      imageUrlPlaceholder: 'Bild-URL einfügen (z. B. https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp oder https://...)',
       uploadBtn: 'Eigenes Bild hochladen',
       number: 'Gericht-Nr. (z. B. 1, 49a)',
       category: 'Kategorie',
@@ -675,7 +676,7 @@ const translations = {
       editTitle: 'Edit Dish',
       imageSection: 'Dish Photo & Image Selection',
       imagePresetHint: 'Choose a preset photo or upload/enter a custom image URL:',
-      imageUrlPlaceholder: 'Image URL (e.g. /images/pizza1.png or https://...)',
+      imageUrlPlaceholder: 'Image URL (e.g. https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp or https://...)',
       uploadBtn: 'Upload Custom Photo',
       number: 'Dish No. (e.g. 1, 49a)',
       category: 'Category',
@@ -1102,7 +1103,7 @@ const getInitialAdminMenu = () => {
         toppings_en: i.toppings,
         prices: i.prices,
         price: typeof i.price === 'number' ? i.price : (i.prices?.single || i.prices?.small || 9.00),
-        image_url: i.image || '/images/pizza1.png',
+        image_url: i.image || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp',
         sizes_available: !!i.sizesAvailable,
         calzone_sizes: !!i.calzoneSizes,
         supports_american: !!i.supportsAmerican,
@@ -1734,8 +1735,8 @@ export default function AdminPanel({ onBackToStore }) {
       name: '',
       desc: '',
       toppings: '',
-      image_url: '/images/pizza1.png',
-      images: ['/images/pizza1.png'],
+      image_url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp',
+      images: ['https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'],
       price: 9.00,
       has_sizes: true,
       sizes_config: { ...DEFAULT_SIZES_CONFIG },
@@ -1866,18 +1867,18 @@ export default function AdminPanel({ onBackToStore }) {
     if (item.image_url) return item.image_url;
     if (item.image) return item.image;
     if (item.category_id === 'deals' || item.category === 'deals' || item.id?.startsWith('A')) {
-      if (item.id === 'A1') return '/images/Offer1.png';
-      if (item.id === 'A2') return '/images/Offer2.png';
-      return '/images/offer3.png';
+      if (item.id === 'A1') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/Offer1.webp';
+      if (item.id === 'A2') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/Offer2.webp';
+      return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/offer3.webp';
     }
-    if (item.category_id === 'pasta') return '/images/pasta_special.jpg';
-    if (item.category_id === 'calzone') return '/images/cat_calzone.jpg';
-    if (item.category_id === 'burger-snacks' || item.category_id === 'burger') return '/images/burger_crispy.jpg';
-    if (item.category_id === 'schnitzel') return '/images/cat_schnitzel.jpg';
-    if (item.category_id === 'salad') return '/images/cat_salad.jpg';
-    if (item.category_id === 'doner') return '/images/cat_doner.jpg';
-    if (item.category_id === 'dessert-drinks') return '/images/tiramisu_dessert.jpg';
-    return '/images/pizza1.png';
+    if (item.category_id === 'pasta') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/pasta_special.webp';
+    if (item.category_id === 'calzone') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_calzone.webp';
+    if (item.category_id === 'burger-snacks' || item.category_id === 'burger') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/burger_crispy.webp';
+    if (item.category_id === 'schnitzel') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_schnitzel.webp';
+    if (item.category_id === 'salad') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_salad.webp';
+    if (item.category_id === 'doner') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/cat_doner.webp';
+    if (item.category_id === 'dessert-drinks') return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/tiramisu_dessert.webp';
+    return 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp';
   };
 
   // 1. Initial Load
@@ -1934,14 +1935,35 @@ export default function AdminPanel({ onBackToStore }) {
     }
   };
 
+  const syncOrdersOnly = async () => {
+    try {
+      const fetchedOrders = await getOrders();
+      if (fetchedOrders) {
+        setOrders(fetchedOrders.filter(isValidOrderRecord));
+      }
+    } catch (e) {
+      // ignore transient fallback sync errors
+    }
+  };
+
   useEffect(() => {
     if (!adminUser) return;
     loadData(true);
 
-    // Periodic Supabase Database polling every 5 seconds (ensures cross-device / cross-browser sync works seamlessly!)
+    // Lightweight 60s orders-only safety fallback (Realtime below handles <1s live updates & auto-printing!)
     const syncInterval = setInterval(() => {
-      loadData(false);
-    }, 5000);
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      syncOrdersOnly();
+    }, 60000);
+
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        syncOrdersOnly();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
 
     // Unconditionally subscribe to orders for live real-time sync (Supabase + cross-tab/local)
     const unsubOrders = subscribeToOrders((payload) => {
@@ -2056,15 +2078,30 @@ export default function AdminPanel({ onBackToStore }) {
           setMenuItems(prev => prev.filter(i => String(i.id) !== String(payload.old.id)));
         }
       });
+      const unsubDrivers = subscribeToDrivers(async () => {
+        try {
+          const freshDrivers = await getDrivers();
+          if (freshDrivers && freshDrivers.length > 0) {
+            setDrivers(freshDrivers);
+          }
+        } catch {}
+      });
       return () => {
         clearInterval(syncInterval);
+        if (typeof document !== 'undefined') {
+          document.removeEventListener('visibilitychange', handleVisibility);
+        }
         unsubOrders();
         unsubMenu();
+        unsubDrivers();
       };
     }
 
     return () => {
       clearInterval(syncInterval);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+      }
       unsubOrders();
     };
   }, [adminUser]);
@@ -7333,7 +7370,7 @@ export default function AdminPanel({ onBackToStore }) {
                       background: isLight ? '#f1f5f9' : '#0b0f19'
                     }}>
                       <img
-                        src={dishForm.image_url || '/images/pizza1.png'}
+                        src={dishForm.image_url || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'}
                         alt="Preview"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
@@ -8191,7 +8228,7 @@ export default function AdminPanel({ onBackToStore }) {
                                     <img
                                       src={imgUrl}
                                       alt={`Dish ${idx + 1}`}
-                                      onError={(e) => { e.target.src = '/images/pizza1.png'; }}
+                                      onError={(e) => { e.target.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'; }}
                                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                     />
                                     {isPrimary ? (
@@ -8299,7 +8336,7 @@ export default function AdminPanel({ onBackToStore }) {
                         </label>
                         <input
                           type="text"
-                          placeholder="/images/pizza1.png oder https://..."
+                          placeholder="https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp oder https://..."
                           value={dishForm.image_url || ''}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -9128,7 +9165,7 @@ export default function AdminPanel({ onBackToStore }) {
                     {/* Image Header with Badges */}
                     <div style={{ position: 'relative', height: '190px', width: '100%', background: '#0f172a', overflow: 'hidden' }}>
                       <img
-                        src={dishForm.image_url || '/images/pizza1.png'}
+                        src={dishForm.image_url || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'}
                         alt={dishForm.name || (lang === 'de' ? 'Gericht Vorschau' : 'Dish Preview')}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />

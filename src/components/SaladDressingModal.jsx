@@ -123,8 +123,8 @@ export default function SaladDressingModal({ item, isOpen, onClose, onAddToCart 
 
   const modalImages = (Array.isArray(item.images) && item.images.length > 0)
     ? item.images
-    : [item.image_url || item.image || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.jpg'];
-  const currentImg = modalImages[0] || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.jpg';
+    : [item.image_url || item.image || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.webp'];
+  const currentImg = modalImages[0] || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.webp';
 
   const modalContent = (
     <div
@@ -143,7 +143,7 @@ export default function SaladDressingModal({ item, isOpen, onClose, onAddToCart 
             src={currentImg}
             alt={item.name}
             onError={(e) => {
-              e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.jpg';
+              e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/salad-venezia_1791827518432.webp';
             }}
           />
           <div className="side-modal-gradient" />

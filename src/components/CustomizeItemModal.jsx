@@ -278,15 +278,15 @@ export default function CustomizeItemModal({ item, isOpen, onClose, onAddToCart 
         {(() => {
           const modalImages = (Array.isArray(item.images) && item.images.length > 0)
             ? item.images
-            : [item.image_url || item.image || '/images/pizza1.png'];
-          const currentImg = modalImages[activeImageIdx] || modalImages[0] || '/images/pizza1.png';
+            : [item.image_url || item.image || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'];
+          const currentImg = modalImages[activeImageIdx] || modalImages[0] || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp';
 
           return (
             <div className="custom-modal-hero">
               <img
                 src={currentImg}
                 alt={item.name}
-                onError={(e) => { e.currentTarget.src = '/images/pizza1.png'; }}
+                onError={(e) => { e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'; }}
                 style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'all 0.25s ease' }}
               />
               <div className="custom-modal-gradient" />

@@ -40,9 +40,11 @@ export default function OrderStatusPage({
   useEffect(() => {
     if (!order?.id && !order?.order_number) return;
 
-    // Direct Supabase Polling every 3.5s for cross-device sync
+    // Lightweight 30s backup poll while visible (Realtime listener below handles instant <1s updates)
     const pollInterval = setInterval(async () => {
       if (!supabase) return;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      if (order?.status === 'delivered' || order?.status === 'cancelled') return;
       try {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(order.id));
         let query = supabase.from('orders').select('*, order_items(*)');
@@ -58,7 +60,7 @@ export default function OrderStatusPage({
       } catch (e) {
         console.warn('OrderStatusPage polling notice:', e);
       }
-    }, 3500);
+    }, 30000);
 
     // Supabase Realtime Listener
     const unsub = subscribeToOrders((payload) => {

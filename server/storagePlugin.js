@@ -30,15 +30,18 @@ const CACHE_TTL_MS = 60 * 1000; // 1 minute cache
 export async function fetchStorageCategoryFolders() {
   loadLocalEnv();
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const BUCKET = 'menu-dishes';
 
-  if (!supabaseUrl || !serviceKey) {
-    console.warn('[storagePlugin] Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !supabaseKey) {
+    console.warn('[storagePlugin] Missing SUPABASE_URL or Supabase key');
     return {};
   }
 
-  const supabase = createClient(supabaseUrl, serviceKey);
+  const supabase = createClient(supabaseUrl, supabaseKey);
 
   // List all top-level folders in menu-dishes
   const { data: rootItems, error: rootErr } = await supabase.storage.from(BUCKET).list('', {
@@ -52,18 +55,24 @@ export async function fetchStorageCategoryFolders() {
   }
 
   const foldersData = {};
+  const skipFolders = new Set(['dishes', 'Home_Category', 'site-assets']);
 
   for (const item of rootItems) {
-    // Check if it's a folder or file
     const folderName = item.name;
+    if (!folderName || folderName.startsWith('.') || skipFolders.has(folderName)) continue;
+
     const { data: files, error: filesErr } = await supabase.storage.from(BUCKET).list(folderName, {
       limit: 100,
       sortBy: { column: 'name', order: 'asc' }
     });
 
     if (!filesErr && files && files.length > 0) {
+      // Serve only fast .webp files so legacy .png/.jpg objects never consume Egress
+      const dedupedFiles = files.filter(f => f.name && !f.name.startsWith('.') && /\.webp$/i.test(f.name));
+      if (dedupedFiles.length === 0) continue;
+
       // Natural sort files (e.g. Artboard 1, Artboard 2 ... Artboard 10)
-      const sortedFiles = files.filter(f => f.name && !f.name.startsWith('.')).sort((a, b) => {
+      const sortedFiles = dedupedFiles.sort((a, b) => {
         const numA = (a.name.match(/\d+/) || [])[0];
         const numB = (b.name.match(/\d+/) || [])[0];
         if (numA && numB && parseInt(numA, 10) !== parseInt(numB, 10)) {
@@ -146,7 +155,10 @@ export function storagePlugin() {
           const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
           const BUCKET = 'menu-dishes';
 
-          const ext = (fileName && fileName.split('.').pop().toLowerCase()) || 'jpg';
+          const detectedMime = fileData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/)?.[1]?.toLowerCase();
+          const mimeToExt = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg' };
+          const ext = (detectedMime && mimeToExt[detectedMime]) || (fileName && fileName.split('.').pop().toLowerCase()) || 'webp';
+          const mimeType = detectedMime || (ext === 'webp' ? 'image/webp' : ext === 'png' ? 'image/png' : 'image/jpeg');
           const cleanDishId = String(dishId || 'dish').replace(/[^a-zA-Z0-9_-]/g, '_');
           const fileNameSaved = `${cleanDishId}_${Date.now()}.${ext}`;
 
@@ -155,14 +167,14 @@ export function storagePlugin() {
             try {
               const supabaseClient = createClient(supabaseUrl, supabaseKey);
               const storagePath = `dishes/${fileNameSaved}`;
-              const base64Data = fileData.replace(/^data:image\/\w+;base64,/, '');
+              const base64Data = fileData.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
               const buffer = Buffer.from(base64Data, 'base64');
-              const mimeType = fileData.match(/^data:(image\/\w+);base64,/)?.[1] || (ext === 'png' ? 'image/png' : 'image/jpeg');
 
               const { data: uploadRes, error: uploadErr } = await supabaseClient.storage
                 .from(BUCKET)
                 .upload(storagePath, buffer, {
                   contentType: mimeType,
+                  cacheControl: '31536000',
                   upsert: true
                 });
 
@@ -195,7 +207,7 @@ export function storagePlugin() {
           }
 
           const localFilePath = path.join(dishesDir, fileNameSaved);
-          const base64Data = fileData.replace(/^data:image\/\w+;base64,/, '');
+          const base64Data = fileData.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
           fs.writeFileSync(localFilePath, Buffer.from(base64Data, 'base64'));
 
           const publicLocalUrl = `/images/dishes/${fileNameSaved}`;

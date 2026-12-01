@@ -1678,6 +1678,82 @@ img {
   }
 }
 
+.offers-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.offers-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.offers-slider-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.offers-slider-track {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 6px 2px 14px;
+}
+
+.offers-slider-track::-webkit-scrollbar {
+  display: none;
+}
+
+.offers-slider-track .offer-card {
+  flex: 0 0 calc((100% - 44px) / 3);
+  min-width: 300px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1024px) {
+  .offers-slider-track {
+    gap: 18px;
+  }
+
+  .offers-slider-track .offer-card {
+    flex: 0 0 calc((100% - 18px) / 2);
+    min-width: 270px;
+  }
+}
+
+@media (max-width: 640px) {
+  .offers-section-heading {
+    align-items: flex-start;
+  }
+
+  .offers-header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .offers-slider-track {
+    gap: 14px;
+    padding: 4px 2px 12px;
+  }
+
+  .offers-slider-track .offer-card {
+    flex: 0 0 85%;
+    min-width: 260px;
+    max-width: 340px;
+  }
+}
+
 .offers-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

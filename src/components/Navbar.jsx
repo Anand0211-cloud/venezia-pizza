@@ -243,7 +243,7 @@ export default function Navbar({
                             src={item.image_url || item.image}
                             alt={item.name}
                             className="search-result-thumb"
-                            onError={(e) => { e.currentTarget.src = '/images/pizza1.png'; }}
+                            onError={(e) => { e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'; }}
                           />
                           <div className="search-result-info">
                             <div className="search-result-title">
@@ -411,7 +411,7 @@ export default function Navbar({
                       src={item.image_url || item.image} 
                       alt={item.name} 
                       className="search-result-thumb" 
-                      onError={(e) => { e.currentTarget.src = '/images/pizza1.png'; }}
+                      onError={(e) => { e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'; }}
                     />
                     <div className="search-result-info">
                       <div className="search-result-title">

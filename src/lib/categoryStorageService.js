@@ -2,64 +2,64 @@ const BASE_STORAGE_URL = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/ob
 
 export const DEFAULT_STORAGE_FOLDERS = {
   Pasta: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_2.png` },
-    { name: 'Artboard_3.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_3.png` },
-    { name: 'Artboard_4.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_4.png` },
-    { name: 'Artboard_5.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_5.png` },
-    { name: 'Artboard_6.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_6.png` },
-    { name: 'Artboard_7_p.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_7_p.png` },
-    { name: 'Artboard_8_p.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_8_p.png` },
-    { name: 'Artboard_9_p.png', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_9_p.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_2.webp` },
+    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_3.webp` },
+    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_4.webp` },
+    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_5.webp` },
+    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_6.webp` },
+    { name: 'Artboard_7_p.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_7_p.webp` },
+    { name: 'Artboard_8_p.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_8_p.webp` },
+    { name: 'Artboard_9_p.webp', publicUrl: `${BASE_STORAGE_URL}/Pasta/Artboard_9_p.webp` }
   ],
   Reisgerichte: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_2.png` },
-    { name: 'Artboard_3.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_3.png` },
-    { name: 'Artboard_4.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_4.png` },
-    { name: 'Artboard_5.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_5.png` },
-    { name: 'Artboard_6.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_6.png` },
-    { name: 'Artboard_7.png', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_7.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_2.webp` },
+    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_3.webp` },
+    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_4.webp` },
+    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_5.webp` },
+    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_6.webp` },
+    { name: 'Artboard_7.webp', publicUrl: `${BASE_STORAGE_URL}/Reisgerichte/Artboard_7.webp` }
   ],
   Salate: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_2.png` },
-    { name: 'Artboard_3.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_3.png` },
-    { name: 'Artboard_4.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_4.png` },
-    { name: 'Artboard_5.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_5.png` },
-    { name: 'Artboard_6.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_6.png` },
-    { name: 'Artboard_7.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_7.png` },
-    { name: 'Artboard_8_sl.png', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_8_sl.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_2.webp` },
+    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_3.webp` },
+    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_4.webp` },
+    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_5.webp` },
+    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_6.webp` },
+    { name: 'Artboard_7.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_7.webp` },
+    { name: 'Artboard_8_sl.webp', publicUrl: `${BASE_STORAGE_URL}/Salate/Artboard_8_sl.webp` }
   ],
   Starters: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_2.png` },
-    { name: 'Artboard_3.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_3.png` },
-    { name: 'Artboard_4.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_4.png` },
-    { name: 'Artboard_5.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_5.png` },
-    { name: 'Artboard_6.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_6.png` },
-    { name: 'Artboard_7.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_7.png` },
-    { name: 'Artboard_8_S.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_8_S.png` },
-    { name: 'Artboard_9_st.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_9_st.png` },
-    { name: 'Artboard_10_st.png', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_10_st.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_2.webp` },
+    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_3.webp` },
+    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_4.webp` },
+    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_5.webp` },
+    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_6.webp` },
+    { name: 'Artboard_7.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_7.webp` },
+    { name: 'Artboard_8_S.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_8_S.webp` },
+    { name: 'Artboard_9_st.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_9_st.webp` },
+    { name: 'Artboard_10_st.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_10_st.webp` }
   ],
   noodles: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_2.png` },
-    { name: 'Artboard_3.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_3.png` },
-    { name: 'Artboard_4.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_4.png` },
-    { name: 'Artboard_5.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_5.png` },
-    { name: 'Artboard_6.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_6.png` },
-    { name: 'Artboard_7.png', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_7.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_2.webp` },
+    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_3.webp` },
+    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_4.webp` },
+    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_5.webp` },
+    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_6.webp` },
+    { name: 'Artboard_7.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_7.webp` }
   ],
   Burgers: [
-    { name: '1.png', publicUrl: `${BASE_STORAGE_URL}/Burgers/1.png` },
-    { name: '2.png', publicUrl: `${BASE_STORAGE_URL}/Burgers/2.png` },
-    { name: '3.png', publicUrl: `${BASE_STORAGE_URL}/Burgers/3.png` }
+    { name: '1.webp', publicUrl: `${BASE_STORAGE_URL}/Burgers/1.webp` },
+    { name: '2.webp', publicUrl: `${BASE_STORAGE_URL}/Burgers/2.webp` },
+    { name: '3.webp', publicUrl: `${BASE_STORAGE_URL}/Burgers/3.webp` }
   ],
   Indische: [
-    { name: 'Artboard_1.png', publicUrl: `${BASE_STORAGE_URL}/Indische/Artboard_1.png` },
-    { name: 'Artboard_2.png', publicUrl: `${BASE_STORAGE_URL}/Indische/Artboard_2.png` }
+    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/Indische/Artboard_1.webp` },
+    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/Indische/Artboard_2.webp` }
   ]
 };
 

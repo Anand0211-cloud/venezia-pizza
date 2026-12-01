@@ -27,19 +27,22 @@ export default async function handler(req, res) {
       return res.status(500).json({ success: false, error: 'Supabase configuration missing on server.' });
     }
 
-    const ext = (fileName && fileName.split('.').pop().toLowerCase()) || 'jpg';
+    const detectedMime = fileData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/)?.[1]?.toLowerCase();
+    const mimeToExt = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg' };
+    const ext = (detectedMime && mimeToExt[detectedMime]) || (fileName && fileName.split('.').pop().toLowerCase()) || 'webp';
+    const mimeType = detectedMime || (ext === 'webp' ? 'image/webp' : ext === 'png' ? 'image/png' : 'image/jpeg');
     const cleanDishId = String(dishId || 'dish').replace(/[^a-zA-Z0-9_-]/g, '_');
     const fileNameSaved = `dishes/${cleanDishId}_${Date.now()}.${ext}`;
 
     const supabaseClient = createClient(supabaseUrl, supabaseKey);
-    const base64Data = fileData.replace(/^data:image\/\w+;base64,/, '');
+    const base64Data = fileData.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
     const buffer = Buffer.from(base64Data, 'base64');
-    const mimeType = fileData.match(/^data:(image\/\w+);base64,/)?.[1] || (ext === 'png' ? 'image/png' : 'image/jpeg');
 
     const { data: uploadRes, error: uploadErr } = await supabaseClient.storage
       .from(BUCKET)
       .upload(fileNameSaved, buffer, {
         contentType: mimeType,
+        cacheControl: '31536000',
         upsert: true
       });
 

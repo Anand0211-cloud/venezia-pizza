@@ -80,6 +80,7 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
       style={{ position: 'relative', cursor: onOpenModal ? 'pointer' : 'default', overflow: 'hidden' }}
     >
       <img
+        key={images[currentIdx] || images[0] || item.id}
         src={images[currentIdx] || images[0] || ''}
         alt={item.name}
         onError={(e) => {
@@ -248,45 +249,7 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
 
 export default function MenuPage({ onAddToCart, onOpenCart, selectedInitialCategory = 'pizza' }) {
   const { menuItems: liveMenuItems } = useLiveMenu();
-  const [directMenuItems, setDirectMenuItems] = useState(null);
-
-  // Directly fetch fresh items from Supabase on mount and on admin save / realtime events
-  useEffect(() => {
-    let mounted = true;
-    const fetchDirect = async () => {
-      try {
-        const data = await getMenuItems();
-        if (data && data.length > 0 && mounted) {
-          const localMap = new Map((allMenuItems || []).filter(i => i && i.id).map((i) => [i.id, i]));
-          const formatted = data.map((item) => formatMenuItemFromDb(item, localMap));
-          setDirectMenuItems(formatted);
-        }
-      } catch (err) {
-        console.error('[MenuPage] Direct fetch error:', err);
-      }
-    };
-
-    fetchDirect();
-
-    const handleUpdate = () => fetchDirect();
-    window.addEventListener('venezia-menu-updated', handleUpdate);
-    window.addEventListener('storage', handleUpdate);
-    window.addEventListener('focus', handleUpdate);
-    const unsubRealtime = subscribeToMenuItems(() => {
-      fetchDirect();
-    });
-
-    return () => {
-      mounted = false;
-      window.removeEventListener('venezia-menu-updated', handleUpdate);
-      window.removeEventListener('storage', handleUpdate);
-      window.removeEventListener('focus', handleUpdate);
-      if (unsubRealtime) unsubRealtime();
-    };
-  }, []);
-
-  const rawMenuItems = directMenuItems || liveMenuItems;
-  const menuItems = rawMenuItems || [];
+  const menuItems = liveMenuItems || [];
   const [storageFolders, setStorageFolders] = useState(() => ({ ...DEFAULT_STORAGE_FOLDERS }));
 
   useEffect(() => {
@@ -341,16 +304,30 @@ export default function MenuPage({ onAddToCart, onOpenCart, selectedInitialCateg
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Center active category tab in view whenever it changes
+  const centerTabHorizontally = (btn) => {
+    const container = tabsListRef.current;
+    if (!container || !btn) return;
+    const targetLeft = btn.offsetLeft - container.clientWidth / 2 + btn.offsetWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth'
+    });
+  };
+
+  const scrollPageToTop = () => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  };
+
+  // Reset page scroll to top and center active category tab horizontally whenever category changes
   useEffect(() => {
+    scrollPageToTop();
     if (tabsListRef.current) {
       const activeBtn = tabsListRef.current.querySelector('.pizzahut-tab-btn.active');
       if (activeBtn) {
-        activeBtn.scrollIntoView({
-          behavior: 'smooth',
-          inline: 'center',
-          block: 'nearest'
-        });
+        centerTabHorizontally(activeBtn);
       }
     }
   }, [activeCategory]);
@@ -375,12 +352,9 @@ export default function MenuPage({ onAddToCart, onOpenCart, selectedInitialCateg
 
   const handleCategoryClick = (catId, event) => {
     setActiveCategory(catId);
+    scrollPageToTop();
     if (event?.currentTarget) {
-      event.currentTarget.scrollIntoView({
-        behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest'
-      });
+      centerTabHorizontally(event.currentTarget);
     }
   };
 
@@ -478,7 +452,7 @@ export default function MenuPage({ onAddToCart, onOpenCart, selectedInitialCateg
 
         const imagesList = Array.isArray(item.images) && item.images.length > 0
           ? item.images
-          : [item.image_url || item.image || '/images/Offer1.png'];
+          : [item.image_url || item.image || 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/site-assets/Offer1.webp'];
 
         let badgeText = item.badge || '';
         if (badgeText.includes('dish-') || badgeText.includes('offer-')) {

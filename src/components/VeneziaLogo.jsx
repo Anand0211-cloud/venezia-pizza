@@ -1,8 +1,9 @@
 import React from 'react';
+import { SITE_LOGOS } from '../assets/images';
 
 export default function VeneziaLogo({ variant = 'dark', height, className = '' }) {
   const isNavbar = variant === 'dark' || variant === 'navbar';
-  const logoSrc = isNavbar ? '/logo_Navbar.png' : '/logo_footer.png';
+  const logoSrc = isNavbar ? SITE_LOGOS.navbar : SITE_LOGOS.footer;
   const defaultHeight = isNavbar ? 50 : 58;
   const currentHeight = height || defaultHeight;
 

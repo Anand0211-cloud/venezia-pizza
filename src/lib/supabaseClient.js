@@ -28,19 +28,50 @@ export const supabase = isSupabaseConfigured()
 // MENU & CATEGORIES API
 // ============================================================
 
-export async function getMenuItems() {
+let menuItemsCache = null;
+let menuItemsCacheTime = 0;
+let menuItemsInFlight = null;
+const MENU_ITEMS_CACHE_TTL_MS = 15000;
+
+export function invalidateMenuItemsCache() {
+  menuItemsCache = null;
+  menuItemsCacheTime = 0;
+}
+
+export async function getMenuItems(force = false) {
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('menu_items')
-    .select('*')
-    .neq('id', '__system_categories__')
-    .order('category_id', { ascending: true })
-    .order('number', { ascending: true });
-  if (error) {
-    console.error('Error fetching menu items from Supabase:', error);
-    return null;
+  const now = Date.now();
+  if (!force && menuItemsCache && now - menuItemsCacheTime < MENU_ITEMS_CACHE_TTL_MS) {
+    return menuItemsCache;
   }
-  return data;
+  if (!force && menuItemsInFlight) {
+    return menuItemsInFlight;
+  }
+
+  const req = (async () => {
+    try {
+      const { data, error } = await supabase
+        .from('menu_items')
+        .select('*')
+        .neq('id', '__system_categories__')
+        .order('category_id', { ascending: true })
+        .order('number', { ascending: true });
+      if (error) {
+        console.error('Error fetching menu items from Supabase:', error);
+        return null;
+      }
+      menuItemsCache = data;
+      menuItemsCacheTime = Date.now();
+      return data;
+    } finally {
+      if (menuItemsInFlight === req) {
+        menuItemsInFlight = null;
+      }
+    }
+  })();
+
+  menuItemsInFlight = req;
+  return req;
 }
 
 export async function updateMenuItemStock(id, isInStock, stockQuantity = null) {
@@ -55,6 +86,7 @@ export async function updateMenuItemStock(id, isInStock, stockQuantity = null) {
     console.error('Error updating menu item stock:', error);
     return false;
   }
+  invalidateMenuItemsCache();
   return true;
 }
 
@@ -68,6 +100,7 @@ export async function updateMenuItemPrepTime(id, prepTimeMinutes) {
     console.error('Error updating prep time:', error);
     return false;
   }
+  invalidateMenuItemsCache();
   return true;
 }
 
@@ -144,6 +177,7 @@ export async function upsertMenuItem(item) {
     console.error('Error upserting menu item in Supabase:', error);
     return null;
   }
+  invalidateMenuItemsCache();
   return data?.[0] || true;
 }
 
@@ -157,6 +191,7 @@ export async function deleteMenuItem(id) {
     console.error('Error deleting menu item:', error);
     return false;
   }
+  invalidateMenuItemsCache();
   return true;
 }
 
@@ -1151,6 +1186,7 @@ export function subscribeToMenuItems(callback) {
         { event: '*', schema: 'public', table: 'menu_items' },
         (payload) => {
           try {
+            invalidateMenuItemsCache();
             if (callback) callback(payload);
           } catch (e) {
             console.error('Error in menu_items realtime callback:', e);
@@ -1168,6 +1204,39 @@ export function subscribeToMenuItems(callback) {
     };
   } catch (err) {
     console.error('Failed to subscribe to menu_items realtime:', err);
+    return () => {};
+  }
+}
+
+export function subscribeToDrivers(callback) {
+  if (!supabase) return () => {};
+
+  try {
+    const channelId = `drivers-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const channel = supabase
+      .channel(channelId)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'drivers' },
+        (payload) => {
+          try {
+            if (callback) callback(payload);
+          } catch (e) {
+            console.error('Error in drivers realtime callback:', e);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      try {
+        supabase.removeChannel(channel);
+      } catch (err) {
+        console.warn('Error removing drivers channel:', err);
+      }
+    };
+  } catch (err) {
+    console.error('Failed to subscribe to drivers realtime:', err);
     return () => {};
   }
 }
@@ -2537,12 +2606,17 @@ export async function updateStoreStatus(isOpen) {
 }
 
 export function subscribeToStoreSettings(callback) {
+  const refreshSettings = async () => {
+    try {
+      const settings = await getStoreSettings();
+      if (typeof callback === 'function') {
+        callback(settings?.is_open !== false);
+      }
+    } catch {}
+  };
+
   // 1. Initial call
-  getStoreSettings().then((settings) => {
-    if (typeof callback === 'function') {
-      callback(settings?.is_open !== false);
-    }
-  });
+  refreshSettings();
 
   // 2. Custom event listener (within same window/tabs)
   const handleLocalChange = (e) => {
@@ -2560,31 +2634,73 @@ export function subscribeToStoreSettings(callback) {
   };
   window.addEventListener('storage', handleStorageChange);
 
-  // 4. Polling fallback (every 10 seconds, reliable, lightweight, zero-crash)
-  const interval = setInterval(async () => {
+  // 4. Refresh when user switches back to tab
+  const handleVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      refreshSettings();
+    }
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
+
+  // 5. Instant Supabase Realtime listener on public.store_settings
+  let supabaseChannel = null;
+  if (supabase) {
     try {
-      const settings = await getStoreSettings();
-      if (typeof callback === 'function') {
-        callback(settings?.is_open !== false);
-      }
-    } catch {}
-  }, 10000);
+      supabaseChannel = supabase
+        .channel(`store-settings-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'store_settings', filter: 'id=eq.1' },
+          (payload) => {
+            if (payload?.new && typeof payload.new.is_open === 'boolean') {
+              try {
+                localStorage.setItem('venezia_store_is_open', payload.new.is_open ? 'true' : 'false');
+              } catch {}
+              if (typeof callback === 'function') {
+                callback(payload.new.is_open);
+              }
+            } else {
+              refreshSettings();
+            }
+          }
+        )
+        .subscribe();
+    } catch (err) {
+      console.warn('[StoreSettings] Realtime subscription notice:', err);
+    }
+  }
+
+  // 6. Low-frequency fallback (every 120s only while tab is visible)
+  const interval = setInterval(() => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    refreshSettings();
+  }, 120000);
 
   return () => {
     window.removeEventListener('venezia_store_status_changed', handleLocalChange);
     window.removeEventListener('storage', handleStorageChange);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }
     clearInterval(interval);
+    if (supabaseChannel && supabase) {
+      try {
+        supabase.removeChannel(supabaseChannel);
+      } catch {}
+    }
   };
 }
 
 /**
- * Optimizes/resizes an image file in browser canvas to keep upload lightweight (< 100KB)
- * Supports JPEG and PNG outputs with target quality.
+ * Optimizes/resizes an image file in browser canvas to fast, lightweight WebP (< 60KB).
+ * Falls back to JPEG only if the browser cannot encode WebP.
  */
-export async function optimizeImageFile(file, maxWidth = 1200, maxHeight = 1200, quality = 0.85) {
+export async function optimizeImageFile(file, maxWidth = 900, maxHeight = 900, quality = 0.82) {
   return new Promise((resolve) => {
     if (!file || typeof window === 'undefined') {
-      resolve({ blob: file, dataUrl: null });
+      resolve({ blob: file, dataUrl: null, mimeType: file?.type || 'image/webp', ext: 'webp' });
       return;
     }
 
@@ -2611,40 +2727,41 @@ export async function optimizeImageFile(file, maxWidth = 1200, maxHeight = 1200,
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
 
-        const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const webpDataUrl = canvas.toDataURL('image/webp', quality);
+        const supportsWebp = webpDataUrl.startsWith('data:image/webp');
+        const mimeType = supportsWebp ? 'image/webp' : 'image/jpeg';
+        const ext = supportsWebp ? 'webp' : 'jpg';
+        const dataUrl = supportsWebp ? webpDataUrl : canvas.toDataURL('image/jpeg', quality);
+
         canvas.toBlob((blob) => {
-          const dataUrl = canvas.toDataURL(mimeType, quality);
-          resolve({ blob: blob || file, dataUrl, width, height });
+          resolve({ blob: blob || file, dataUrl, mimeType, ext, width, height });
         }, mimeType, quality);
       };
-      img.onerror = () => resolve({ blob: file, dataUrl: e.target.result });
+      img.onerror = () => resolve({ blob: file, dataUrl: e.target.result, mimeType: file.type || 'image/jpeg', ext: 'jpg' });
       img.src = e.target.result;
     };
-    reader.onerror = () => resolve({ blob: file, dataUrl: null });
+    reader.onerror = () => resolve({ blob: file, dataUrl: null, mimeType: file.type || 'image/jpeg', ext: 'jpg' });
     reader.readAsDataURL(file);
   });
 }
 
 /**
  * Uploads a dish image directly to Supabase backend:
- * 1. Optimizes the image (max 720x720, WebP/JPEG ~35-50KB) for crisp display and instant load.
- * 2. Directly updates the Supabase PostgreSQL table 'menu_items' with the image payload.
- * 3. Returns the Supabase-persisted data URL so it displays immediately across all devices.
+ * 1. Optimizes the image (max 900x900, fast WebP ~25-50KB) for crisp display and instant load.
+ * 2. Uploads to Supabase Storage with 1-year CDN cacheControl to minimize egress.
+ * 3. Updates the Supabase PostgreSQL table 'menu_items' with the public URL.
  */
 export async function uploadDishImage(file, dishId = 'dish') {
   if (!file) return { success: false, error: 'Keine Datei ausgewählt' };
 
   try {
     const cleanId = String(dishId || 'dish').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const isPng = file.type === 'image/png';
-    const ext = isPng ? 'png' : 'jpg';
-    const mimeType = isPng ? 'image/png' : 'image/jpeg';
+
+    // 1. Optimize the image client-side to fast WebP (~25-50KB)
+    const { blob, dataUrl, mimeType = 'image/webp', ext = 'webp' } = await optimizeImageFile(file, 900, 900, 0.82);
+    const uploadPayload = blob || file;
     const fileNameSaved = `${cleanId}_${Date.now()}.${ext}`;
     const storagePath = `dishes/${fileNameSaved}`;
-
-    // 1. Optimize the image client-side to crisp, lightweight 800x800 JPEG/PNG (~50KB)
-    const { blob, dataUrl } = await optimizeImageFile(file, 800, 800, 0.85);
-    const uploadPayload = blob || file;
 
     let publicUrl = null;
     let storageType = 'supabase_storage';
@@ -2656,6 +2773,7 @@ export async function uploadDishImage(file, dishId = 'dish') {
           .from('menu-dishes')
           .upload(storagePath, uploadPayload, {
             contentType: mimeType,
+            cacheControl: '31536000',
             upsert: true
           });
 
@@ -2717,6 +2835,7 @@ export async function uploadDishImage(file, dishId = 'dish') {
         if (dbErr) {
           console.warn('[Supabase Backend] update error:', dbErr.message);
         } else {
+          invalidateMenuItemsCache();
           console.log(`[Supabase Backend] Image for dish ${cleanId} stored successfully in Supabase database!`);
         }
       } catch (dbEx) {

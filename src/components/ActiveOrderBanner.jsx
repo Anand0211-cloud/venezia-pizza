@@ -57,8 +57,9 @@ export default function ActiveOrderBanner({ onOpenTracker }) {
       }
     }
 
-    // 2. Direct Supabase Database polling every 4s for true multi-device synchronization (only if customer logged in)
-    const pollInterval = setInterval(async () => {
+    // 2. Lightweight 30s backup poll while visible (Realtime listener below handles instant <1s updates)
+    const pollActiveOrder = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       const activeCustomer = getCachedCustomer();
       if (!activeCustomer?.email) {
         setActiveOrder(null);
@@ -70,6 +71,7 @@ export default function ActiveOrderBanner({ onOpenTracker }) {
         setActiveOrder(null);
         return;
       }
+      if (stored.status === 'delivered' || stored.status === 'cancelled') return;
       if (!supabase) return;
       try {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(stored.id));
@@ -93,7 +95,8 @@ export default function ActiveOrderBanner({ onOpenTracker }) {
       } catch (e) {
         // poll catch
       }
-    }, 4000);
+    };
+    const pollInterval = setInterval(pollActiveOrder, 30000);
 
     // 3. Subscribe to live status changes via Realtime & events
     const unsubOrders = subscribeToOrders((payload) => {

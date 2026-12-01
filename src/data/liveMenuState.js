@@ -392,7 +392,9 @@ export function notifyMenuUpdated() {
   }
 }
 
-// Clear stale caches and sanitize local overrides immediately
+const LIVE_MENU_CACHE_KEY = 'venezia_live_menu_cache_v3';
+
+// Clear legacy caches and sanitize local overrides immediately
 if (typeof window !== 'undefined') {
   try {
     localStorage.removeItem('venezia_live_menu_cache');
@@ -416,8 +418,19 @@ if (typeof window !== 'undefined') {
   } catch (e) {}
 }
 
-// Initial combined fallback list from static files (used only until Supabase responds)
+// Initial combined fallback list: prefer latest cached Supabase menu so refresh never flashes old images
 function getInitialLocalMenu() {
+  if (typeof window !== 'undefined') {
+    try {
+      const cached = localStorage.getItem(LIVE_MENU_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+  }
   const dealsFormatted = specialOffersData.map(d => ({
     id: d.id,
     number: d.code,
@@ -429,6 +442,7 @@ function getInitialLocalMenu() {
     price: d.price,
     prices: { single: d.price },
     image: d.image,
+    image_url: d.image_url || d.image,
     badge: 'Angebot',
     dietary: [],
     sizesAvailable: false,
@@ -444,6 +458,7 @@ function getInitialLocalMenu() {
 let globalMenuItems = getInitialLocalMenu();
 let globalLoading = false;
 let hasInitialized = false;
+let hasFetchedFromSupabase = false;
 let activeFetchPromise = null;
 const subscribers = new Set();
 
@@ -458,12 +473,12 @@ function notifySubscribers() {
 
 export async function fetchLiveMenuGlobal(force = false) {
   if (activeFetchPromise && !force) return activeFetchPromise;
+  if (hasFetchedFromSupabase && !force) return globalMenuItems;
 
   const currentPromise = (async () => {
     try {
       globalLoading = true;
-      console.log('[LiveMenu] Fetching menu from Supabase...');
-      const data = await getMenuItems();
+      const data = await getMenuItems(force);
       console.log('[LiveMenu] Supabase returned', data ? data.length : 0, 'items');
 
       if (data && data.length > 0) {
@@ -496,7 +511,12 @@ export async function fetchLiveMenuGlobal(force = false) {
 
         if (formatted.length > 0) {
           globalMenuItems = formatted;
-          console.log('[LiveMenu] globalMenuItems updated with', formatted.length, 'items');
+          hasFetchedFromSupabase = true;
+          if (typeof window !== 'undefined') {
+            try {
+              localStorage.setItem(LIVE_MENU_CACHE_KEY, JSON.stringify(formatted));
+            } catch (e) {}
+          }
           notifySubscribers();
           return formatted;
         }
@@ -573,15 +593,13 @@ export function useLiveMenu() {
     }
 
     const handler = (newState) => {
-      console.log('[LiveMenu] Subscriber notified, updating component state with', newState.menuItems.length, 'items');
       setState({ menuItems: [...newState.menuItems], loading: newState.loading });
     };
     subscribers.add(handler);
 
-    // Direct fetch guarantee: always fetch fresh from DB and update this hook's state directly
-    fetchLiveMenuGlobal(true).then((items) => {
+    // Fetch once if not already fetched/in-flight (Realtime & events call force=true when updated)
+    fetchLiveMenuGlobal(false).then((items) => {
       if (items && items.length > 0) {
-        console.log('[LiveMenu] Direct fetch resolved in hook, updating state with', items.length, 'items');
         setState({ menuItems: [...items], loading: false });
       }
     });

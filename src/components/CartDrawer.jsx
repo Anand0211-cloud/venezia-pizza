@@ -59,7 +59,7 @@ export default function CartDrawer({ isOpen, onClose, cartItems, onUpdateQty, on
           <div className="cart-items-list">
             {cartItems.map((item) => (
               <div className="cart-item" key={item.id}>
-                <img src={item.image_url || item.image} alt={item.name} className="cart-item-img" onError={(e) => { e.currentTarget.src = '/images/pizza1.png'; }} />
+                <img src={item.image_url || item.image} alt={item.name} className="cart-item-img" onError={(e) => { e.currentTarget.src = 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/pizza-1_img1_1791916964409.webp'; }} />
                 <div className="cart-item-info">
                   <div className="cart-item-title">{item.name}</div>
                   {(item.dressing || item.selectedDressing) && (

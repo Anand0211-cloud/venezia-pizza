@@ -62,6 +62,15 @@ export default function App() {
 
   const [currentView, setCurrentView] = useState(resolveViewFromUrl);
 
+  // Always start dedicated views (Menu, Account, Status, Admin) from the top on view switch
+  useEffect(() => {
+    if (typeof window !== 'undefined' && currentView !== 'home') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+  }, [currentView]);
+
   // Listen for browser back/forward and URL hash changes (e.g. entering #admin or clicking link)
   useEffect(() => {
     const handleUrlChange = () => {
