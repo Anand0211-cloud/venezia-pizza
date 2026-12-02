@@ -41,7 +41,7 @@ function buildOtpEmailHtml(otpCode: string, recipientEmail: string): string {
                     Venezia Pizza Service
                   </h1>
                   <p style="margin: 6px 0 0; font-size: 13.5px; color: #94a3b8;">
-                    Straßberger Str. 37 • 08527 Plauen • Tel. 03741 224488
+                    Martin-Luther-Straße 68 • 08525 Plauen • Tel. 03741 522860
                   </p>
                 </td>
               </tr>
@@ -100,8 +100,8 @@ function buildOtpEmailHtml(otpCode: string, recipientEmail: string): string {
                   <div style="font-weight: 700; color: #ffffff; font-size: 14px; margin-bottom: 6px;">
                     Pizzeria Venezia Pizza Service Plauen
                   </div>
-                  <div>Inhaber: Familie Tageja • Straßberger Str. 37, 08527 Plauen</div>
-                  <div style="margin-top: 4px;">Telefon: 03741 224488 / +49 157 76953457</div>
+                  <div>Inhaber: Familie Tageja • Martin-Luther-Straße 68, 08525 Plauen</div>
+                  <div style="margin-top: 4px;">Telefon: 03741 522860 / 0160 1177240</div>
                   <div style="margin-top: 8px; color: #64748b; font-size: 11.5px;">
                     Diese E-Mail wurde automatisch zur sicheren Bestätigung für <strong>${recipientEmail}</strong> gesendet.
                   </div>

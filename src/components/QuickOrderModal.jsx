@@ -30,8 +30,8 @@ export default function QuickOrderModal({ isOpen, onClose, cartItems, onComplete
       customer_name: formData.name,
       customer_phone: formData.phone,
       delivery_type: orderType,
-      street: orderType === 'delivery' ? formData.street : '',
-      zip_city: orderType === 'delivery' ? formData.zipCity : '',
+      street: orderType === 'delivery' ? formData.street : 'Selbstabholung • Martin-Luther-Straße 68',
+      zip_city: orderType === 'delivery' ? formData.zipCity : '08525 Plauen',
       note: formData.note || '',
       subtotal,
       delivery_fee: deliveryFee,
@@ -154,7 +154,7 @@ export default function QuickOrderModal({ isOpen, onClose, cartItems, onComplete
                   color: orderType === 'pickup' ? 'var(--red)' : '#444'
                 }}
               >
-                🏪 Selbstabholung
+                🏪 Selbstabholung (Martin-Luther-Straße 68)
               </button>
             </div>
 

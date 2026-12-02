@@ -3293,37 +3293,6 @@ INSERT INTO menu_items (
   id, number, category_id, name_de, name_en, desc_de, desc_en, toppings_de, toppings_en, badge,
   dietary, sizes_available, calzone_sizes, supports_american, prices, price, is_in_stock, stock_quantity, preparation_time_minutes
 ) VALUES (
-  'grill-bifteki',
-  '121',
-  'grill-menue',
-  'Bifteki mit Schafskäse gefüllt',
-  'Bifteki mit Schafskäse gefüllt',
-  'Saftig gegrilltes Hacksteak gefüllt mit feinstem griechischem Schafskäse.',
-  'Saftig gegrilltes Hacksteak gefüllt mit feinstem griechischem Schafskäse.',
-  'Würzige Hacksteaks mit Feta gefüllt, Pommes Frites, Zaziki & Salat',
-  'Würzige Hacksteaks mit Feta gefüllt, Pommes Frites, Zaziki & Salat',
-  'Sehr beliebt',
-  '{}',
-  false,
-  false,
-  false,
-  '{"single":12.9}',
-  12.9,
-  true,
-  100,
-  20
-) ON CONFLICT (id) DO UPDATE SET
-  name_de = EXCLUDED.name_de,
-  category_id = EXCLUDED.category_id,
-  prices = EXCLUDED.prices,
-  price = EXCLUDED.price,
-  sizes_available = EXCLUDED.sizes_available,
-  calzone_sizes = EXCLUDED.calzone_sizes,
-  supports_american = EXCLUDED.supports_american;
-INSERT INTO menu_items (
-  id, number, category_id, name_de, name_en, desc_de, desc_en, toppings_de, toppings_en, badge,
-  dietary, sizes_available, calzone_sizes, supports_american, prices, price, is_in_stock, stock_quantity, preparation_time_minutes
-) VALUES (
   'grill-souvlaki',
   '122',
   'grill-menue',

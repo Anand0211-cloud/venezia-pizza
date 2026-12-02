@@ -944,10 +944,10 @@ export default function CheckoutModal({
     const orderNumber = `VP-${Math.floor(1000 + Math.random() * 9000)}`;
     const fullStreet = orderType === 'delivery'
       ? `${formData.street} ${formData.houseNr} ${formData.floorApartment ? `(${formData.floorApartment})` : ''}`.trim()
-      : 'Selbstabholung im Restaurant';
+      : 'Selbstabholung • Martin-Luther-Straße 68';
     const finalZipCity = orderType === 'delivery'
       ? `${formData.plz} ${formData.city}`.trim()
-      : '08525 Plauen (Restaurant)';
+      : '08525 Plauen';
 
     const orderPayload = {
       order_number: orderNumber,
@@ -1354,7 +1354,7 @@ export default function CheckoutModal({
                     </span>
                   </div>
                   <div style={{ fontSize: '11.5px', color: '#64748b', lineHeight: '1.4' }}>
-                    Bahnhofstr. 14, Plauen • ca. 15–20 Min
+                    Martin-Luther-Straße 68, Plauen • ca. 15–20 Min
                   </div>
                 </button>
               </div>
@@ -1374,7 +1374,7 @@ export default function CheckoutModal({
                       <input
                         type="text"
                         required
-                        placeholder="z.B. Bahnhofstraße 14"
+                        placeholder="z.B. Martin-Luther-Straße 68"
                         value={formData.street}
                         onChange={(e) => setFormData({ ...formData, street: e.target.value })}
                         style={{

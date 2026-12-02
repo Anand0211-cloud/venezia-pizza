@@ -350,6 +350,52 @@ export function isValidOrderRecord(o) {
   return true;
 }
 
+export function enrichOrderRecord(o) {
+  if (!o) return o;
+  const note = String(o.note || '');
+  const email = o.customer_email || getOrderCustomerEmail(o) || '';
+
+  let paymentMethod = o.payment_method || '';
+  let paymentStatus = o.payment_status || '';
+  const payMatch = note.match(/\[Zahlung:\s*([^\s(\]]+)(?:\s*\(([^)]+)\))?\]/i);
+  if (payMatch) {
+    if (!paymentMethod && payMatch[1]) paymentMethod = payMatch[1].trim().toLowerCase();
+    if (!paymentStatus && payMatch[2]) paymentStatus = payMatch[2].trim().toLowerCase();
+  }
+  if (!paymentMethod) {
+    if (/sumup/i.test(note)) paymentMethod = 'sumup';
+    else if (/paypal/i.test(note)) paymentMethod = 'paypal';
+    else paymentMethod = 'cash';
+  }
+  if (!paymentStatus) {
+    paymentStatus = paymentMethod === 'cash' ? 'pending' : 'paid';
+  }
+
+  let paymentId = o.payment_id || '';
+  if (!paymentId) {
+    const txnMatch = note.match(/\[TXN:\s*([^\]]+)\]/i);
+    if (txnMatch && txnMatch[1]) paymentId = txnMatch[1].trim();
+  }
+
+  let lowCartFee = Number(o.low_cart_fee || 0);
+  if (!lowCartFee) {
+    const feeMatch = note.match(/\[Mindermengenzuschlag:\s*([\d.,]+)\s*€?\]/i);
+    if (feeMatch && feeMatch[1]) {
+      lowCartFee = parseFloat(feeMatch[1].replace(',', '.')) || 0;
+    }
+  }
+
+  return {
+    ...o,
+    customer_email: email,
+    payment_method: paymentMethod,
+    payment_status: paymentStatus,
+    payment_id: paymentId,
+    low_cart_fee: lowCartFee,
+    order_items: Array.isArray(o.order_items) ? o.order_items.map(normalizeOrderItem) : []
+  };
+}
+
 export function getLocalOrders() {
   if (typeof window === 'undefined') return [];
   try {
@@ -475,10 +521,7 @@ export async function getOrders() {
       return localOrders;
     }
 
-    const fetchedList = (data || []).filter(isValidOrderRecord).map(o => ({
-      ...o,
-      order_items: (o.order_items || []).map(normalizeOrderItem)
-    }));
+    const fetchedList = (data || []).filter(isValidOrderRecord).map(enrichOrderRecord);
     // Merge with any recent local orders that may not be in DB yet
     const combined = [...fetchedList];
     for (const loc of localOrders) {
@@ -486,9 +529,14 @@ export async function getOrders() {
         continue;
       }
       if (!combined.some(o => String(o.id) === String(loc.id) || o.order_number === loc.order_number)) {
-        combined.unshift(loc);
+        combined.push(enrichOrderRecord(loc));
       }
     }
+    combined.sort((a, b) => {
+      const tA = new Date(a.created_at || 0).getTime() || 0;
+      const tB = new Date(b.created_at || 0).getTime() || 0;
+      return tB - tA;
+    });
     return combined;
   } catch (err) {
     console.warn('Exception in getOrders, returning local store:', err);
@@ -1138,10 +1186,15 @@ export function subscribeToOrders(callback) {
           (payload) => {
             try {
               const rec = payload.new || payload.old;
-              if (!isValidOrderRecord(rec)) {
-                return; // Discard dummy account registration and deleted records completely
+              const num = String(rec?.order_number || '');
+              const note = String(rec?.note || '');
+              if (num.startsWith('ACC-') || note.includes('Kundenkonto Registrierung')) {
+                return; // Discard dummy account registration rows
               }
-              if (callback) callback(payload);
+              const enrichedPayload = payload.new
+                ? { ...payload, new: enrichOrderRecord(payload.new) }
+                : payload;
+              if (callback) callback(enrichedPayload);
             } catch (e) {
               console.error('Error in orders realtime callback:', e);
             }

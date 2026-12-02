@@ -158,9 +158,9 @@ export function buildReceiptBuffer(order, options = {}) {
   const storeInfo = options.storeInfo || {
     name: 'VENEZIA PIZZA SERVICE',
     tagline: 'Echte Pizza. Echter Geschmack.',
-    address: 'Bahnhofstraße 12',
+    address: 'Martin-Luther-Straße 68',
     city: '08525 Plauen',
-    phone: '03741 / 22 44 88',
+    phone: '03741 522860',
     website: 'www.veneziapizzas.de'
   };
 

@@ -157,21 +157,24 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
         </>
       )}
 
-      {item.number && (
-        <span className="dish-badge" style={{ background: 'var(--red)', fontWeight: '900', zIndex: 3 }}>
-          Nr. {item.number}
-        </span>
+      {(item.number || (cleanBadge && isInStock)) && (
+        <div className="dish-badges-left">
+          {item.number && (
+            <span className="dish-badge" style={{ background: 'var(--red)', fontWeight: '900' }}>
+              Nr. {item.number}
+            </span>
+          )}
+          {cleanBadge && isInStock && (
+            <span className={`dish-badge ${item.badge?.includes('Scharf') ? 'spicy' : ''}`}>
+              {cleanBadge}
+            </span>
+          )}
+        </div>
       )}
 
       {!isInStock && (
-        <span className="dish-badge" style={{ background: '#334155', color: '#ffffff', fontWeight: '800', right: '10px', left: 'auto', zIndex: 3 }}>
+        <span className="dish-badge" style={{ background: '#334155', color: '#ffffff', fontWeight: '800', right: '12px', left: 'auto', zIndex: 3 }}>
           Ausverkauft
-        </span>
-      )}
-
-      {cleanBadge && isInStock && (
-        <span className={`dish-badge ${item.badge?.includes('Scharf') ? 'spicy' : ''}`} style={{ left: item.number ? '70px' : '10px', zIndex: 3 }}>
-          {cleanBadge}
         </span>
       )}
 

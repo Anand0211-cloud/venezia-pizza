@@ -695,7 +695,7 @@ export default function OrderStatusPage({
                     <strong style={{ display: 'block', fontSize: '14px', color: '#0f172a' }}>
                       {order.customer_name}
                     </strong>
-                    <div>{order.street || 'Bahnhofstraße 14 (Restaurant)'}</div>
+                    <div>{order.street || 'Martin-Luther-Straße 68 (Restaurant)'}</div>
                     <div>{order.zip_city || '08525 Plauen'}</div>
                     {order.customer_phone && (
                       <div style={{ marginTop: '8px', color: '#64748b' }}>

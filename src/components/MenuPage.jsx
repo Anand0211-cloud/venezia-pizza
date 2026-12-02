@@ -209,19 +209,8 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
         </>
       )}
 
-      {item.number && !String(item.number).toLowerCase().startsWith('dish-') && !String(item.number).toLowerCase().startsWith('offer-') && (
-        <span className="dish-badge" style={{ background: 'var(--red)', fontWeight: '900', zIndex: 3 }}>
-          {String(item.number).toUpperCase().startsWith('A') ? item.number : `Nr. ${item.number}`}
-        </span>
-      )}
-
-      {!isInStock && (
-        <span className="dish-badge" style={{ background: '#334155', color: '#ffffff', fontWeight: '800', right: '10px', left: 'auto', zIndex: 3 }}>
-          Ausverkauft
-        </span>
-      )}
-
       {(() => {
+        const hasNumberBadge = item.number && !String(item.number).toLowerCase().startsWith('dish-') && !String(item.number).toLowerCase().startsWith('offer-');
         let displayBadge = cleanBadge || '';
         if (displayBadge.includes('dish-') || displayBadge.includes('offer-')) {
           displayBadge = displayBadge.replace(/\b(dish|offer)-[a-zA-Z0-9_\-]+/gi, '').trim();
@@ -229,14 +218,29 @@ function DishCardMedia({ item, isInStock = true, cleanBadge = '', onOpenModal = 
             displayBadge = 'Angebot';
           }
         }
-        if (!displayBadge || !isInStock) return null;
-        const hasNumberBadge = item.number && !String(item.number).toLowerCase().startsWith('dish-') && !String(item.number).toLowerCase().startsWith('offer-');
+        const showDisplayBadge = Boolean(displayBadge && isInStock);
+        if (!hasNumberBadge && !showDisplayBadge) return null;
         return (
-          <span className={`dish-badge ${item.badge?.includes('Scharf') ? 'spicy' : ''}`} style={{ left: hasNumberBadge ? '70px' : '10px', zIndex: 3 }}>
-            {displayBadge}
-          </span>
+          <div className="dish-badges-left">
+            {hasNumberBadge && (
+              <span className="dish-badge" style={{ background: 'var(--red)', fontWeight: '900' }}>
+                {String(item.number).toUpperCase().startsWith('A') ? item.number : `Nr. ${item.number}`}
+              </span>
+            )}
+            {showDisplayBadge && (
+              <span className={`dish-badge ${item.badge?.includes('Scharf') ? 'spicy' : ''}`}>
+                {displayBadge}
+              </span>
+            )}
+          </div>
         );
       })()}
+
+      {!isInStock && (
+        <span className="dish-badge" style={{ background: '#334155', color: '#ffffff', fontWeight: '800', right: '12px', left: 'auto', zIndex: 3 }}>
+          Ausverkauft
+        </span>
+      )}
 
       {item.dietary?.includes('vegetarisch') && (
         <span className="diet-pill veg" title="Vegetarisch" style={{ zIndex: 3 }}>

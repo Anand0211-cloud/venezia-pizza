@@ -43,15 +43,6 @@ export const DEFAULT_STORAGE_FOLDERS = {
     { name: 'Artboard_9_st.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_9_st.webp` },
     { name: 'Artboard_10_st.webp', publicUrl: `${BASE_STORAGE_URL}/Starters/Artboard_10_st.webp` }
   ],
-  noodles: [
-    { name: 'Artboard_1.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_1.webp` },
-    { name: 'Artboard_2.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_2.webp` },
-    { name: 'Artboard_3.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_3.webp` },
-    { name: 'Artboard_4.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_4.webp` },
-    { name: 'Artboard_5.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_5.webp` },
-    { name: 'Artboard_6.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_6.webp` },
-    { name: 'Artboard_7.webp', publicUrl: `${BASE_STORAGE_URL}/noodles/Artboard_7.webp` }
-  ],
   Burgers: [
     { name: '1.webp', publicUrl: `${BASE_STORAGE_URL}/Burgers/1.webp` },
     { name: '2.webp', publicUrl: `${BASE_STORAGE_URL}/Burgers/2.webp` },
@@ -143,8 +134,6 @@ export function resolveStorageFolder(categoryKey, availableFolders = null) {
     'starters': 'Starters',
     'beilagen': 'Starters',
     'extra-beilagen': 'Starters',
-    'noodles': 'noodles',
-    'chinesisch': 'noodles',
     'burgers': 'Burgers',
     'burger': 'Burgers',
     'american-food': 'Burgers',

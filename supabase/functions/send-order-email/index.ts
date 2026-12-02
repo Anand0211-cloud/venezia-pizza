@@ -57,10 +57,10 @@ serve(async (req) => {
           <h2 style="color: #e30613;">🍕 Vielen Dank für Ihre Bestellung bei Venezia Pizza!</h2>
           <p>Bestellnummer: <b>#${order.order_number}</b></p>
           <p>Gesamtbetrag: <b>${Number(order.total || 0).toFixed(2).replace('.', ',')} €</b></p>
-          <p>Lieferart: <b>${order.delivery_type === 'pickup' ? 'Selbstabholung' : 'Lieferung'}</b></p>
+          <p>Lieferart: <b>${order.delivery_type === 'pickup' ? 'Selbstabholung (Martin-Luther-Straße 68, 08525 Plauen)' : 'Lieferung'}</b></p>
           <p>Ihre Speisen werden jetzt frisch zubereitet.</p>
           <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
-          <small style="color: #64748b;">Venezia Pizza Service • Straßberger Str. 37, 08527 Plauen • Tel. 03741 224488</small>
+          <small style="color: #64748b;">Venezia Pizza Service • Martin-Luther-Straße 68, 08525 Plauen • Tel. 03741 522860</small>
         </div>
       `,
     });

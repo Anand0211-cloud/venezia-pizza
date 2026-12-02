@@ -88,7 +88,9 @@ import {
   uploadMultipleDishImages,
   deleteOrder,
   clearAllOrders,
-  isValidOrderRecord
+  isValidOrderRecord,
+  normalizeOrderItem,
+  enrichOrderRecord
 } from '../lib/supabaseClient';
 import AdminLogin from './AdminLogin';
 import ThermalPrinterModal from './ThermalPrinterModal';
@@ -345,7 +347,7 @@ const translations = {
       received: 'Eingegangen:',
       print: 'Drucken',
       customerAddress: 'Kunden- & Zustelladresse',
-      pickupInStore: '🏪 Selbstabholung im Restaurant',
+      pickupInStore: '🏪 Selbstabholung (Martin-Luther-Straße 68)',
       itemsInDetail: 'Bestellte Gerichte im Detail',
       americanCheeseCrust: '🧀 American Käserand',
       extrasLabel: 'Extras:',
@@ -612,7 +614,7 @@ const translations = {
       received: 'Received:',
       print: 'Print',
       customerAddress: 'Customer & Delivery Address',
-      pickupInStore: '🏪 Customer Pickup at Restaurant',
+      pickupInStore: '🏪 Customer Pickup (Martin-Luther-Straße 68)',
       itemsInDetail: 'Ordered Items in Detail',
       americanCheeseCrust: '🧀 American Cheese Crust',
       extrasLabel: 'Extras:',
@@ -817,7 +819,7 @@ const DEMO_ORDERS = [
     customer_name: 'Maximilian Müller',
     customer_phone: '+49 171 8923412',
     delivery_type: 'delivery',
-    street: 'Bahnhofstraße 14',
+    street: 'Martin-Luther-Straße 68',
     zip_city: '08525 Plauen',
     note: 'Bitte bei Müller im 2. OG klingeln.',
     subtotal: 28.50,
@@ -2014,29 +2016,55 @@ export default function AdminPanel({ onBackToStore }) {
           return prev;
         });
       } else if (payload.eventType === 'INSERT' && payload.new) {
+        const incomingOrder = enrichOrderRecord(payload.new);
         playOrderChime();
-        setNewOrderAlert({ order: payload.new, time: Date.now() });
+        setNewOrderAlert({ order: incomingOrder, time: Date.now() });
         setOrders(prev => {
-          if (prev.some(o => String(o.id) === String(payload.new.id) || o.order_number === payload.new.order_number)) {
-            return prev.map(o => (String(o.id) === String(payload.new.id) || o.order_number === payload.new.order_number) ? { ...o, ...payload.new } : o);
-          }
-          return [payload.new, ...prev];
+          const exists = prev.some(o => String(o.id) === String(incomingOrder.id) || o.order_number === incomingOrder.order_number);
+          const next = exists
+            ? prev.map(o => (String(o.id) === String(incomingOrder.id) || o.order_number === incomingOrder.order_number)
+                ? {
+                    ...o,
+                    ...incomingOrder,
+                    order_items: (incomingOrder.order_items && incomingOrder.order_items.length > 0) ? incomingOrder.order_items : (o.order_items || [])
+                  }
+                : o)
+            : [incomingOrder, ...prev];
+          return [...next].sort((a, b) => (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0));
         });
         showToast(lang === 'de'
-          ? `🔔 Neue Bestellung: #${payload.new.order_number} (${payload.new.customer_name})`
-          : `🔔 New Order: #${payload.new.order_number} (${payload.new.customer_name})`, 'success');
+          ? `🔔 Neue Bestellung: #${incomingOrder.order_number} (${incomingOrder.customer_name})`
+          : `🔔 New Order: #${incomingOrder.order_number} (${incomingOrder.customer_name})`, 'success');
 
-        // Automatic Thermal Receipt Printing Trigger (Zjiang ZJ-8330-L)
-        const incomingOrder = payload.new;
+        // Hydrate order_items into Admin state & trigger Automatic Thermal Receipt Printing (Zjiang ZJ-8330-L)
         setTimeout(async () => {
           try {
             let orderToPrint = incomingOrder;
-            if (!orderToPrint.order_items || orderToPrint.order_items.length === 0) {
-              if (supabase) {
-                const { data: dbItems } = await supabase.from('order_items').select('*').eq('order_id', incomingOrder.id);
-                if (dbItems && dbItems.length > 0) {
-                  orderToPrint = { ...incomingOrder, order_items: dbItems };
-                }
+            if ((!orderToPrint.order_items || orderToPrint.order_items.length === 0) && supabase && incomingOrder.id) {
+              let { data: dbItems } = await supabase.from('order_items').select('*').eq('order_id', incomingOrder.id);
+              if (!dbItems || dbItems.length === 0) {
+                await new Promise(r => setTimeout(r, 700));
+                const retry = await supabase.from('order_items').select('*').eq('order_id', incomingOrder.id);
+                dbItems = retry.data;
+              }
+              if (dbItems && dbItems.length > 0) {
+                const hydratedItems = dbItems.map(normalizeOrderItem);
+                orderToPrint = { ...incomingOrder, order_items: hydratedItems };
+                setOrders(prev => prev.map(o =>
+                  (String(o.id) === String(incomingOrder.id) || o.order_number === incomingOrder.order_number)
+                    ? { ...o, order_items: hydratedItems }
+                    : o
+                ));
+                setSelectedOrder(prev =>
+                  prev && (String(prev.id) === String(incomingOrder.id) || prev.order_number === incomingOrder.order_number)
+                    ? { ...prev, order_items: hydratedItems }
+                    : prev
+                );
+                setNewOrderAlert(prev =>
+                  prev?.order && (String(prev.order.id) === String(incomingOrder.id) || prev.order.order_number === incomingOrder.order_number)
+                    ? { ...prev, order: orderToPrint }
+                    : prev
+                );
               }
             }
             const printRes = await printOrderThermal(orderToPrint, { force: false });
@@ -2049,7 +2077,7 @@ export default function AdminPanel({ onBackToStore }) {
           } catch (pErr) {
             console.warn('[AutoPrint] Notice:', pErr.message);
           }
-        }, 600);
+        }, 450);
       } else {
         loadData(false);
       }
@@ -2820,36 +2848,48 @@ export default function AdminPanel({ onBackToStore }) {
     showToast(lang === 'de' ? 'Fahrer hinzugefügt!' : 'Driver added!');
   };
 
-  // Filtered lists
-  const filteredOrders = orders.filter(o => {
-    // 1. Tab filter: active orders vs history vs all
-    if (ordersTab === 'active') {
-      const isActive = o.status === 'new' || o.status === 'preparing' || o.status === 'out_for_delivery';
-      if (!isActive) return false;
-    } else if (ordersTab === 'history') {
-      const isHistory = o.status === 'delivered' || o.status === 'cancelled';
-      if (!isHistory) return false;
-    }
+  // Filtered & deterministically sorted lists
+  const activeStatusRank = { new: 0, preparing: 1, out_for_delivery: 2, delivered: 3, cancelled: 4 };
+  const filteredOrders = orders
+    .filter(o => {
+      // 1. Tab filter: active orders vs history vs all
+      if (ordersTab === 'active') {
+        const isActive = o.status === 'new' || o.status === 'preparing' || o.status === 'out_for_delivery';
+        if (!isActive) return false;
+      } else if (ordersTab === 'history') {
+        const isHistory = o.status === 'delivered' || o.status === 'cancelled';
+        if (!isHistory) return false;
+      }
 
-    // 2. Status pill filter
-    if (orderFilter !== 'all') {
-      if (o.status !== orderFilter) return false;
-    }
+      // 2. Status pill filter
+      if (orderFilter !== 'all') {
+        if (o.status !== orderFilter) return false;
+      }
 
-    // 3. Search query
-    if (orderSearch.trim()) {
-      const q = orderSearch.toLowerCase();
-      const matchNum = (o.order_number || o.id || '').toLowerCase().includes(q);
-      const matchName = (o.customer_name || '').toLowerCase().includes(q);
-      const matchPhone = (o.customer_phone || '').toLowerCase().includes(q);
-      const matchStreet = (o.street || '').toLowerCase().includes(q);
-      const matchNote = (o.note || '').toLowerCase().includes(q);
-      const matchPayment = (o.payment_method || '').toLowerCase().includes(q) || (o.payment_id || '').toLowerCase().includes(q);
-      if (!matchNum && !matchName && !matchPhone && !matchStreet && !matchNote && !matchPayment) return false;
-    }
+      // 3. Search query
+      if (orderSearch.trim()) {
+        const q = orderSearch.toLowerCase();
+        const matchNum = (o.order_number || o.id || '').toLowerCase().includes(q);
+        const matchName = (o.customer_name || '').toLowerCase().includes(q);
+        const matchPhone = (o.customer_phone || '').toLowerCase().includes(q);
+        const matchStreet = (o.street || '').toLowerCase().includes(q);
+        const matchNote = (o.note || '').toLowerCase().includes(q);
+        const matchPayment = (o.payment_method || '').toLowerCase().includes(q) || (o.payment_id || '').toLowerCase().includes(q);
+        if (!matchNum && !matchName && !matchPhone && !matchStreet && !matchNote && !matchPayment) return false;
+      }
 
-    return true;
-  });
+      return true;
+    })
+    .sort((a, b) => {
+      if (ordersTab === 'active') {
+        const rankA = activeStatusRank[a.status] ?? 9;
+        const rankB = activeStatusRank[b.status] ?? 9;
+        if (rankA !== rankB) return rankA - rankB;
+      }
+      const timeA = new Date(a.created_at || 0).getTime() || 0;
+      const timeB = new Date(b.created_at || 0).getTime() || 0;
+      return timeB - timeA;
+    });
 
   const filteredMenuItems = menuItems.filter(item => {
     const itemCat = getItemCanonicalCategory(item);
@@ -4900,7 +4940,7 @@ export default function AdminPanel({ onBackToStore }) {
                   const isDone = order.status === 'delivered';
                   const isCancelled = order.status === 'cancelled';
 
-                  const payMethod = order.payment_method || 'stripe';
+                  const payMethod = order.payment_method || 'cash';
                   const isPaid = order.payment_status === 'paid';
                   const isRefunded = order.payment_status === 'refunded';
 
@@ -6174,7 +6214,7 @@ export default function AdminPanel({ onBackToStore }) {
                             {selectedOrder.delivery_type === 'delivery' ? (
                               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: isLight ? '#475569' : '#cbd5e1' }}>
                                 <MapPin size={15} color="#f59e0b" style={{ flexShrink: 0, marginTop: '2px' }} />
-                                <span>{selectedOrder.street || 'Bahnhofstraße 14'}, {selectedOrder.zip_city || '08525 Plauen'}</span>
+                                <span>{selectedOrder.street || 'Martin-Luther-Straße 68'}, {selectedOrder.zip_city || '08525 Plauen'}</span>
                               </div>
                             ) : (
                               <div style={{ color: isLight ? '#15803d' : '#34d399', fontWeight: '700' }}>

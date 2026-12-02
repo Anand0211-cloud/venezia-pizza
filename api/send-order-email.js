@@ -59,7 +59,7 @@ export default async function handler(req, res) {
         <h2 style="color: #e30613; margin-top: 0;">🍕 Venezia Pizza Service Plauen</h2>
         <h3>${isDelivered ? 'Ihre Bestellung wurde erfolgreich geliefert!' : 'Vielen Dank für Ihre Bestellung!'}</h3>
         <p>Bestellnummer: <strong>#${order.order_number}</strong></p>
-        <p>Lieferart: <strong>${order.delivery_type === 'pickup' ? 'Selbstabholung im Restaurant' : 'Lieferung an Adresse'}</strong></p>
+        <p>Lieferart: <strong>${order.delivery_type === 'pickup' ? 'Selbstabholung (Martin-Luther-Straße 68, 08525 Plauen)' : 'Lieferung an Adresse'}</strong></p>
         ${order.street ? `<p>Adresse: ${order.street}, ${order.zip_city || ''}</p>` : ''}
         
         <h4 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">Bestellte Gerichte:</h4>
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
 
         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0 16px;">
         <small style="color: #64748b; display: block; text-align: center;">
-          Venezia Pizza Service • Martin-Luther-Straße 68, 08525 Plauen • Tel. 03741 719 39 69
+          Venezia Pizza Service • Martin-Luther-Straße 68, 08525 Plauen • Tel. 03741 522860
         </small>
       </div>
     `;

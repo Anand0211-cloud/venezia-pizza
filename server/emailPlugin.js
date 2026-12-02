@@ -161,7 +161,7 @@ function buildOrderHtmlEmail(order, type = 'placed') {
                     Venezia Pizza Service
                   </h1>
                   <p style="margin: 6px 0 0; font-size: 13.5px; color: #94a3b8;">
-                    Straßberger Str. 37 • 08527 Plauen • Tel. 03741 224488
+                    Martin-Luther-Straße 68 • 08525 Plauen • Tel. 03741 522860
                   </p>
                 </td>
               </tr>
@@ -214,7 +214,9 @@ function buildOrderHtmlEmail(order, type = 'placed') {
                       ${isPickup ? 'Abholer-Informationen' : 'Lieferadresse & Empfänger'}
                     </div>
                     <div style="font-weight: 700; color: #0f172a; font-size: 15px;">${order.customer_name || 'Kunde'}</div>
-                    ${!isPickup && order.street ? `<div style="font-size: 13.5px; color: #334155; margin-top: 2px;">${order.street}, ${order.zip_city || '08525 Plauen'}</div>` : ''}
+                    ${isPickup
+                      ? `<div style="font-size: 13.5px; color: #334155; margin-top: 2px;">Abholadresse: Martin-Luther-Straße 68, 08525 Plauen</div>`
+                      : (order.street ? `<div style="font-size: 13.5px; color: #334155; margin-top: 2px;">${order.street}, ${order.zip_city || '08525 Plauen'}</div>` : '')}
                     ${order.customer_phone ? `<div style="font-size: 13px; color: #64748b; margin-top: 3px;">Telefon: <b>${order.customer_phone}</b></div>` : ''}
                   </div>
                 </td>
@@ -282,8 +284,8 @@ function buildOrderHtmlEmail(order, type = 'placed') {
                   <div style="font-weight: 700; color: #ffffff; font-size: 14px; margin-bottom: 6px;">
                     Pizzeria Venezia Pizza Service Plauen
                   </div>
-                  <div>Inhaber: Familie Tageja • Straßberger Str. 37, 08527 Plauen</div>
-                  <div style="margin-top: 4px;">Telefon: 03741 224488 / +49 157 76953457</div>
+                  <div>Inhaber: Familie Tageja • Martin-Luther-Straße 68, 08525 Plauen</div>
+                  <div style="margin-top: 4px;">Telefon: 03741 522860 / 0160 1177240</div>
                   <div style="margin-top: 8px; color: #64748b; font-size: 11.5px;">
                     Diese E-Mail wurde automatisch zur Bestätigung Ihrer Online-Bestellung generiert.
                   </div>
@@ -333,7 +335,7 @@ function buildOtpEmailHtml(otpCode, recipientEmail) {
                     Venezia Pizza Service
                   </h1>
                   <p style="margin: 6px 0 0; font-size: 13.5px; color: #94a3b8;">
-                    Straßberger Str. 37 • 08527 Plauen • Tel. 03741 224488
+                    Martin-Luther-Straße 68 • 08525 Plauen • Tel. 03741 522860
                   </p>
                 </td>
               </tr>
@@ -392,8 +394,8 @@ function buildOtpEmailHtml(otpCode, recipientEmail) {
                   <div style="font-weight: 700; color: #ffffff; font-size: 14px; margin-bottom: 6px;">
                     Pizzeria Venezia Pizza Service Plauen
                   </div>
-                  <div>Inhaber: Familie Tageja • Straßberger Str. 37, 08527 Plauen</div>
-                  <div style="margin-top: 4px;">Telefon: 03741 224488 / +49 157 76953457</div>
+                  <div>Inhaber: Familie Tageja • Martin-Luther-Straße 68, 08525 Plauen</div>
+                  <div style="margin-top: 4px;">Telefon: 03741 522860 / 0160 1177240</div>
                   <div style="margin-top: 8px; color: #64748b; font-size: 11.5px;">
                     Diese E-Mail wurde automatisch zur sicheren Bestätigung für <strong>${recipientEmail}</strong> gesendet.
                   </div>

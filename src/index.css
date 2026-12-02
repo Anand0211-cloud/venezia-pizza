@@ -5115,17 +5115,38 @@ body {
   transform: scale(1.05);
 }
 
+.dish-badges-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 88px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.dish-badges-left .dish-badge {
+  position: static;
+}
+
 .dish-badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
   background: var(--red);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 11.5px;
+  line-height: 1.2;
   font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
   letter-spacing: 0.3px;
+  white-space: nowrap;
   z-index: 2;
   box-shadow: 0 2px 6px rgba(227, 6, 19, 0.3);
 }
