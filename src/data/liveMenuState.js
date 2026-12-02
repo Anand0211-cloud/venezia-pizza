@@ -392,7 +392,7 @@ export function notifyMenuUpdated() {
   }
 }
 
-const LIVE_MENU_CACHE_KEY = 'venezia_live_menu_cache_v12';
+const LIVE_MENU_CACHE_KEY = 'venezia_live_menu_cache_v13';
 
 // Clear legacy caches and sanitize local overrides immediately
 if (typeof window !== 'undefined') {
@@ -408,6 +408,7 @@ if (typeof window !== 'undefined') {
     localStorage.removeItem('venezia_live_menu_cache_v9');
     localStorage.removeItem('venezia_live_menu_cache_v10');
     localStorage.removeItem('venezia_live_menu_cache_v11');
+    localStorage.removeItem('venezia_live_menu_cache_v12');
 
     const rawOverrides = localStorage.getItem('venezia_admin_dishes_override');
     if (rawOverrides) {

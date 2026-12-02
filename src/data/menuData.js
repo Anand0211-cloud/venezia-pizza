@@ -1618,8 +1618,8 @@ export const allMenuItems = [
     desc: 'Fruchtig-erfrischender Orangensaft in der 1,0-Liter-Flasche.',
     prices: { single: 3.00 },
     price: 3.00,
-    image: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/drink-213a-orangensaft_1796210900.webp',
-    image_url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/drink-213a-orangensaft_1796210900.webp',
+    image: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/drink-213a-orangensaft_1796212500.webp',
+    image_url: 'https://myubzgnheofvuwyehnox.supabase.co/storage/v1/object/public/menu-dishes/dishes/drink-213a-orangensaft_1796212500.webp',
     badge: 'Kalt',
     dietary: ['vegan']
   },
